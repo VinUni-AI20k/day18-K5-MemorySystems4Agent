@@ -43,7 +43,7 @@ _PROVIDER_ALIASES = {
 DEFAULT_MODELS = {
     "openai": "gpt-4o-mini",
     "custom": "gpt-4o-mini",
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.5-flash-lite",  # gemini-2.x: 2.0 đã tắt, 2.5 chỉ còn cho tài khoản dùng trước 09/2026
     "anthropic": "claude-haiku-4-5",
     "ollama": "llama3.1",
     "openrouter": "openai/gpt-4o-mini",

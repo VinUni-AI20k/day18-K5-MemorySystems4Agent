@@ -33,6 +33,7 @@ Sau khi hoàn thành, các bạn cần có khả năng:
 ├── Guide.md         # hướng dẫn từng bước
 ├── Rubric.md        # tiêu chí chấm điểm
 ├── requirements.txt # dependencies (offline chỉ cần dotenv, tabulate, pytest)
+├── examples/        # demo Mem0 + Gemini (minh hoạ, không chấm điểm)
 ├── data/            # dữ liệu benchmark dùng chung
 │   ├── conversations.json
 │   └── advanced_long_context.json
@@ -184,6 +185,10 @@ Nếu các bạn là sinh viên:
 Nếu các bạn là giảng viên hoặc reviewer:
 
 - dùng `src/` để đánh giá scaffold giao cho sinh viên và kết quả hoàn thiện cuối cùng
+
+## Ví dụ minh hoạ: Mem0 (không chấm điểm)
+
+Thư mục `examples/` có một demo Mem0 (open-source) chạy trên cùng `data/conversations.json`. Đây là phần **minh hoạ thêm, không phải assignment**: phần bắt buộc trong `src/` vẫn phải tự cài đặt. Demo dùng Google Gemini làm LLM nên cần `GEMINI_API_KEY` và gói riêng trong `examples/requirements.txt`; xem hướng dẫn và bảng so sánh trong `examples/README.md`.
 
 ## Tài liệu nên đọc tiếp
 
