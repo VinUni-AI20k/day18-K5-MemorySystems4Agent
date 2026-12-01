@@ -30,10 +30,10 @@ Sau khi hoàn thành, các bạn cần có khả năng:
 ```
 .
 ├── README.md        # giới thiệu track (file này)
-├── Guide.md         # hướng dẫn từng bước
+├── nhiemvu.md       # danh sách nhiệm vụ bắt buộc, checklist & ràng buộc nộp bài
 ├── Rubric.md        # tiêu chí chấm điểm
 ├── requirements.txt # dependencies (offline chỉ cần dotenv, tabulate, pytest)
-├── examples/        # demo Mem0 + Gemini (minh hoạ, không chấm điểm)
+├── examples/        # demo Mem0 & LangGraph Memory (minh hoạ, không chấm điểm)
 ├── data/            # dữ liệu benchmark dùng chung
 │   ├── conversations.json
 │   └── advanced_long_context.json
@@ -175,18 +175,19 @@ Benchmark cần in ra hai bảng: **Standard Benchmark** và **Long-Context Stre
 
 ## Cách dùng repo này
 
-- làm bài trong `src/`
-- dùng `data/` làm benchmark input
+- đọc nhanh toàn bộ yêu cầu và checklist nộp bài trong `nhiemvu.md`
+- làm bài trong `src/` và viết báo cáo phân tích kết quả tại `REPORT.md`
+- dùng `data/` làm benchmark input (không chỉnh sửa dữ liệu mẫu)
 - **giữ nguyên** tên file, tên lớp, tên hàm và chữ ký đã có trong scaffold (ví dụ `BaselineAgent(config, force_offline)`, `reply(user_id, thread_id, message)`, các field của `LabConfig`), vì bài có thể được chấm tự động bằng bộ dữ liệu khác với `data/`
 - không viết rule chỉ khớp riêng các câu trong `data/`: agent cần nhớ đúng với người dùng, fact và cách diễn đạt khác
 
-## Ví dụ minh hoạ: Mem0 (không chấm điểm)
+## Ví dụ minh hoạ trong `examples/` (không chấm điểm)
 
-Thư mục `examples/` có một demo Mem0 (open-source) chạy trên cùng `data/conversations.json`. Đây là phần **minh hoạ thêm, không phải assignment**: phần bắt buộc trong `src/` vẫn phải tự cài đặt. Demo dùng Google Gemini làm LLM nên cần `GEMINI_API_KEY` và gói riêng trong `examples/requirements.txt`; xem hướng dẫn và bảng so sánh trong `examples/README.md`.
+Thư mục `examples/` có các demo minh hoạ (Mem0 chạy trên `data/conversations.json` và demo LangGraph kết hợp Redis + Chroma). Đây là phần **minh hoạ thêm, không phải assignment**: phần bắt buộc trong `src/` vẫn phải tự cài đặt. Các gói phụ thuộc riêng cho thư mục này nằm trong `examples/requirements.txt`; xem hướng dẫn và bảng so sánh trong `examples/README.md`.
 
 ## Tài liệu nên đọc tiếp
 
-- `Guide.md`: hướng dẫn từng bước để hoàn thành lab
+- `nhiemvu.md`: tóm tắt đầy đủ nhiệm vụ sinh viên cần hoàn thành, checklist kiểm tra và yêu cầu nộp bài
 - `Rubric.md`: tiêu chí chấm điểm và bonus
 
 Track này được thiết kế để các bạn không chỉ “dùng agent”, mà còn bắt đầu nghĩ như một người thiết kế **memory system** cho agent production.

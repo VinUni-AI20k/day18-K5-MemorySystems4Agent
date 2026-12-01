@@ -13,7 +13,7 @@ Rubric này dùng để đánh giá bài làm của Day 18, bao gồm cả phầ
 - có báo cáo ngắn do sinh viên viết (ví dụ `REPORT.md`): cách chạy, bảng kết quả, các lựa chọn thiết kế chính
 - giữ nguyên interface của scaffold (tên file, lớp, hàm, chữ ký) để bài chạy được khi chấm tự động
 
-Lưu ý: dataset, `README.md`, `Guide.md` và các file cho sẵn (`model_provider.py`, `config.py`, `vi_text.py`) là phần đề bài cung cấp, **không** tính điểm.
+Lưu ý: dataset, `README.md`, `nhiemvu.md` và các file cho sẵn (`model_provider.py`, `config.py`, `vi_text.py`) là phần đề bài cung cấp, **không** tính điểm.
 
 Các lỗi trừ điểm mạnh trong vùng này:
 
