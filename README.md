@@ -175,16 +175,10 @@ Benchmark cần in ra hai bảng: **Standard Benchmark** và **Long-Context Stre
 
 ## Cách dùng repo này
 
-Nếu các bạn là sinh viên:
-
 - làm bài trong `src/`
 - dùng `data/` làm benchmark input
 - **giữ nguyên** tên file, tên lớp, tên hàm và chữ ký đã có trong scaffold (ví dụ `BaselineAgent(config, force_offline)`, `reply(user_id, thread_id, message)`, các field của `LabConfig`), vì bài có thể được chấm tự động bằng bộ dữ liệu khác với `data/`
 - không viết rule chỉ khớp riêng các câu trong `data/`: agent cần nhớ đúng với người dùng, fact và cách diễn đạt khác
-
-Nếu các bạn là giảng viên hoặc reviewer:
-
-- dùng `src/` để đánh giá scaffold giao cho sinh viên và kết quả hoàn thiện cuối cùng
 
 ## Ví dụ minh hoạ: Mem0 (không chấm điểm)
 

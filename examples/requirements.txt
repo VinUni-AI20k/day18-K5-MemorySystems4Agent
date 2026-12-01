@@ -1,6 +1,15 @@
 # Chỉ dùng cho thư mục examples/ (minh hoạ, không bắt buộc khi làm bài)
-mem0ai>=2.2,<3
-google-genai>=1.0
 python-dotenv
 
+# Demo Mem0 (mem0_demo.py)
+mem0ai>=2.2,<3
+google-genai>=1.0
 # Mem0 với --provider ollama cần thêm:  ollama
+
+# Demo LangGraph Memory (langgraph_memory_demo.py)
+chromadb
+redis
+langgraph>=1.0,<2
+langchain-core
+langchain-google-genai
+pydantic
