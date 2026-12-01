@@ -70,7 +70,7 @@ def main() -> None:
     - Baseline
     - Advanced
 
-    Keep the same output columns as the solved lab:
+    Keep the same output columns as listed in README.md:
     - Agent tokens only
     - Prompt tokens processed
     - Cross-session recall

@@ -1,0 +1,13 @@
+# Offline mode (benchmark + test) chỉ cần 3 gói đầu; các gói còn lại dùng cho live mode.
+python-dotenv
+tabulate
+pytest
+
+# Live mode: scaffold dùng API của LangChain 1.x (create_agent, middleware) và LangGraph 1.x (InMemorySaver)
+langchain>=1.0,<2
+langgraph>=1.0,<2
+langchain-openai
+langchain-google-genai
+langchain-anthropic
+langchain-ollama
+langchain-openrouter

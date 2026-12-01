@@ -1,6 +1,6 @@
-# Hướng dẫn từng bước để hoàn thành Giai đoạn 2, Track 3, Day 17
+# Hướng dẫn từng bước để hoàn thành Giai đoạn 2, Track 3, Day 18
 
-Tài liệu này hướng dẫn các bạn hoàn thành bài lab của Day 17 theo đúng thứ tự hợp lý. Mục tiêu là làm được bài trong `src/` với một lộ trình rõ ràng từ setup, memory layer, đến benchmark.
+Tài liệu này hướng dẫn các bạn hoàn thành bài lab của Day 18 theo đúng thứ tự hợp lý. Mục tiêu là làm được bài trong `src/` với một lộ trình rõ ràng từ setup, memory layer, đến benchmark.
 
 ## Bước 1. Đọc cấu trúc repo
 
@@ -11,46 +11,33 @@ Trước khi đọc code, hãy dựng môi trường trước:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install langchain langgraph langchain-openai langchain-google-genai langchain-anthropic langchain-ollama langchain-openrouter python-dotenv tabulate pytest
+pip install -r requirements.txt   # chỉ làm offline: pip install python-dotenv tabulate pytest
 ```
 
-- `src/` là phần các bạn phải hoàn thiện
+- `src/` là phần các bạn phải hoàn thiện, trừ 3 file **cho sẵn**: `model_provider.py`, `config.py`, `vi_text.py`
 - `data/` là input benchmark dùng chung
 
 Việc đầu tiên nên làm là đọc nhanh các file sau:
 
 1. `src/README.md`
-2. `src/config.py`
+2. `src/config.py` và `src/vi_text.py` (cho sẵn)
 3. `src/memory_store.py`
 4. `src/agent_baseline.py`
 5. `src/agent_advanced.py`
 6. `src/benchmark.py`
 7. `src/test_agents.py`
 
-## Bước 2. Hoàn thiện cấu hình chung
+## Bước 2. Đọc phần cấu hình cho sẵn
 
-File cần làm: `src/config.py`
+File: `src/config.py`, `src/model_provider.py` — **đã cài đặt sẵn, không cần sửa, không tính điểm.**
 
-Các bạn cần triển khai:
+Hai file này lo phần hạ tầng để các bạn tập trung vào memory:
 
-- cấu hình đường dẫn repo, `data/`, `state/`
-- ngưỡng compact memory
-- số message cần giữ lại sau khi compact
-- cấu hình provider cho model chính và model judge
+- `load_config()` đọc `.env`, tạo `state/`, trả về `LabConfig` với `state_dir`, `compact_threshold_tokens` (mặc định 600), `compact_keep_messages` (mặc định 4), `live_mode`, `confidence_threshold`
+- mặc định chạy **offline**; live mode chỉ bật khi đặt `LLM_PROVIDER` và có API key
+- `build_chat_model()` đã hỗ trợ 6 provider: `openai`, `custom`, `gemini`, `anthropic`, `ollama`, `openrouter`
 
-Provider cần hỗ trợ trong thiết kế:
-
-- `openai`
-- `custom`
-- `gemini`
-- `anthropic`
-- `ollama`
-- `openrouter`
-
-Kết quả mong đợi:
-
-- có một `LabConfig`
-- có `load_config()` trả về config hoàn chỉnh
+Việc cần làm ở bước này: đọc để biết `LabConfig` có những field nào. Khi test, có thể tạo config riêng bằng `dataclasses.replace(load_config(), state_dir=tmp_path, compact_threshold_tokens=120)`.
 
 ## Bước 3. Làm lớp memory cơ bản
 
@@ -83,13 +70,14 @@ Nếu muốn tốt hơn, có thể thêm:
 
 ### 3.3. `extract_profile_updates()`
 
-Các bạn cần trích được một số facts ổn định từ message người dùng, ví dụ:
+Các bạn cần trích được một số facts ổn định từ message người dùng. Danh sách field cần nhớ có sẵn trong `PROFILE_FIELDS` (đầu `memory_store.py`): tên, nơi ở, nghề nghiệp, style trả lời, mối quan tâm kỹ thuật, đồ uống, món ăn, thú cưng.
 
-- tên
-- nơi ở
-- nghề nghiệp
-- phong cách trả lời mong muốn
-- sở thích hoặc mối quan tâm kỹ thuật
+Không cần viết regex cho mọi cách nói tiếng Việt. Hai hướng đều hợp lệ:
+
+- **đơn giản**: giữ các câu khẳng định ổn định (bỏ câu hỏi) làm ghi chú trong `User.md`, khi recall thì tìm theo từ khoá; đính chính mới phải thay ghi chú cũ
+- **có cấu trúc** (bonus "Entity extraction"): tách thành field theo `PROFILE_FIELDS`
+
+`vi_text.py` có sẵn `normalize_text()`, `split_sentences()` và `find_known_locations()` để bớt phần xử lý chuỗi. Phần các bạn cần tự nghĩ là: câu nào là câu hỏi, câu nào là đính chính, câu nào là nhiễu.
 
 ### 3.4. `CompactMemoryManager`
 
@@ -115,7 +103,7 @@ Các bạn cần hoàn thiện:
 - `_reply_offline()`
 - `token_usage()`
 - `prompt_token_usage()`
-- `_maybe_build_langchain_agent()`
+- (tuỳ chọn, bonus) `_maybe_build_langchain_agent()`
 
 Điều quan trọng:
 
@@ -138,7 +126,7 @@ Các bạn cần hoàn thiện:
 - `_reply_offline()`
 - `_estimate_prompt_context_tokens()`
 - `_offline_response()`
-- `_maybe_build_langchain_agent()`
+- (tuỳ chọn, bonus) `_maybe_build_langchain_agent()`
 
 Khi làm phần này, hãy luôn tự hỏi:
 
@@ -198,7 +186,7 @@ Tối thiểu các bạn cần có test cho:
 
 ## Bước 8. Viết phần phân tích kết quả
 
-Sau khi benchmark chạy được, các bạn cần viết ngắn gọn:
+Sau khi benchmark chạy được, các bạn cần viết ngắn gọn trong `REPORT.md` (kèm cách chạy và bảng kết quả):
 
 - vì sao advanced có recall tốt hơn baseline
 - vì sao advanced có thể tốn hơn ở hội thoại ngắn
@@ -213,12 +201,13 @@ Các hướng bonus có giá trị:
 - memory decay cho thông tin cũ
 - entity extraction có cấu trúc hơn
 - chiến lược tránh lưu sai khi người dùng đặt câu hỏi thay vì cung cấp fact
+- live mode với LLM thật: provider đã cho sẵn trong `model_provider.py`, các bạn chỉ cần nối `create_agent`, tool đọc/ghi `User.md` và summarization middleware
 
 ## Thứ tự triển khai ngắn gọn
 
 Nếu muốn đi nhanh mà không lạc hướng, hãy theo đúng thứ tự này:
 
-1. `config.py`
+1. đọc `config.py`, `model_provider.py`, `vi_text.py` (cho sẵn)
 2. `memory_store.py`
 3. `agent_baseline.py`
 4. `agent_advanced.py`

@@ -29,7 +29,9 @@ class BaselineAgent:
         self.force_offline = force_offline
         self.sessions: dict[str, SessionState] = {}
 
-        # TODO: optionally initialize a real LangChain/LangGraph agent when dependencies exist.
+        # (Tuỳ chọn, bonus) bật live mode khi config cho phép, ví dụ:
+        # if not force_offline and self.config.live_mode:
+        #     self.langchain_agent = self._maybe_build_langchain_agent()
         self.langchain_agent = None
 
     def reply(self, user_id: str, thread_id: str, message: str) -> dict[str, Any]:
@@ -38,6 +40,10 @@ class BaselineAgent:
         Pseudocode:
         - If a live agent exists, call the live path.
         - Otherwise use a deterministic offline path.
+
+        Return contract (dùng chung cho benchmark và chấm tự động):
+        - trả về `dict` có ít nhất key `"response"` (str): câu trả lời của agent
+        - có thể thêm key khác, ví dụ `"prompt_tokens"`, `"mode"`
         """
 
         raise NotImplementedError
@@ -54,6 +60,10 @@ class BaselineAgent:
         # Baseline has no compact memory.
         return 0
 
+    def memory_file_size(self, user_id: str) -> int:
+        # Baseline has no persistent memory file, so memory growth is always 0.
+        return 0
+
     def _reply_offline(self, thread_id: str, message: str) -> dict[str, Any]:
         """Student TODO: implement a simple offline behavior.
 
@@ -67,7 +77,9 @@ class BaselineAgent:
         raise NotImplementedError
 
     def _maybe_build_langchain_agent(self):
-        """Student TODO: optionally wire `create_agent` + `InMemorySaver` here.
+        """TUỲ CHỌN (bonus live mode) — bỏ qua được nếu chỉ làm offline.
+
+        Optionally wire `create_agent` + `InMemorySaver` here.
 
         Use `build_chat_model(self.config.model)` so the baseline can run with any supported provider.
         """

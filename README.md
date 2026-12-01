@@ -1,6 +1,6 @@
-# Phase 2, Track 3, Day 17: Memory Systems for AI Agent
+# Phase 2, Track 3, Day 18: Memory Systems for AI Agent
 
-Trong Day 17 này, các bạn sẽ tập trung vào một câu hỏi rất thực tế: làm sao để AI agent **không chỉ trả lời tốt trong một lượt chat**, mà còn **nhớ đúng thông tin quan trọng qua nhiều phiên làm việc** mà vẫn kiểm soát được chi phí token.
+Trong Day 18 này, các bạn sẽ tập trung vào một câu hỏi rất thực tế: làm sao để AI agent **không chỉ trả lời tốt trong một lượt chat**, mà còn **nhớ đúng thông tin quan trọng qua nhiều phiên làm việc** mà vẫn kiểm soát được chi phí token.
 
 Trong bài lab này, các bạn sẽ xây dựng và so sánh hai agent:
 
@@ -32,12 +32,14 @@ Sau khi hoàn thành, các bạn cần có khả năng:
 ├── README.md        # giới thiệu track (file này)
 ├── Guide.md         # hướng dẫn từng bước
 ├── Rubric.md        # tiêu chí chấm điểm
+├── requirements.txt # dependencies (offline chỉ cần dotenv, tabulate, pytest)
 ├── data/            # dữ liệu benchmark dùng chung
 │   ├── conversations.json
 │   └── advanced_long_context.json
 └── src/             # bản scaffold dành cho sinh viên (pseudocode + TODO)
-    ├── model_provider.py
-    ├── config.py
+    ├── model_provider.py  # cho sẵn: 6 provider cho live mode
+    ├── config.py          # cho sẵn: đọc .env, LabConfig
+    ├── vi_text.py         # cho sẵn: helper tiếng Việt (tách câu, địa danh)
     ├── memory_store.py
     ├── agent_baseline.py
     ├── agent_advanced.py
@@ -49,12 +51,13 @@ Khi chạy, agent sẽ ghi trạng thái (ví dụ `state/profiles/<user>/User.m
 
 ### Vai trò từng file trong `src/`
 
-Các file được liệt kê theo thứ tự nên triển khai:
+Các file được liệt kê theo thứ tự nên đọc/triển khai. Ba file đầu đã **cho sẵn** (không cần sửa, không tính điểm) để các bạn tập trung vào memory layer:
 
 | File | Vai trò | Thành phần chính |
 |---|---|---|
-| `model_provider.py` | Khởi tạo chat model cho từng provider | `ProviderConfig`, `normalize_provider()`, `build_chat_model()` |
-| `config.py` | Cấu hình chung của lab | `LabConfig` (đường dẫn, ngưỡng compact, model chính + judge), `load_config()` |
+| `model_provider.py` | **Cho sẵn.** Khởi tạo chat model cho từng provider (chỉ dùng ở live mode) | `ProviderConfig`, `normalize_provider()`, `build_chat_model()` |
+| `config.py` | **Cho sẵn.** Cấu hình chung của lab | `LabConfig` (đường dẫn, ngưỡng compact, model chính + judge), `load_config()` |
+| `vi_text.py` | **Cho sẵn.** Helper xử lý tiếng Việt | `normalize_text()`, `split_sentences()`, `find_known_locations()` |
 | `memory_store.py` | Lõi memory layer | `estimate_tokens()`, `UserProfileStore` (read/write/edit `User.md`), `extract_profile_updates()`, `summarize_messages()`, `CompactMemoryManager` |
 | `agent_baseline.py` | Agent A: chỉ nhớ trong cùng thread | `BaselineAgent.reply()`, `token_usage()`, `prompt_token_usage()` |
 | `agent_advanced.py` | Agent B: short-term + `User.md` + compact | `AdvancedAgent.reply()`, `_reply_offline()`, `_estimate_prompt_context_tokens()`, `_offline_response()` |
@@ -74,7 +77,7 @@ message người dùng
 
 Baseline Agent chỉ giữ danh sách message theo `thread_id`. Sang thread mới, nó **phải quên** toàn bộ fact cũ.
 
-Cả hai agent nên có **chế độ offline** cho ra kết quả lặp lại được, để benchmark và test chạy được mà không cần API key. Chế độ live (LangChain/LangGraph) là phần mở rộng.
+Cả hai agent nên có **chế độ offline** cho ra kết quả lặp lại được, để benchmark và test chạy được mà không cần API key. Chế độ live (LangChain/LangGraph) là phần mở rộng (bonus), không bắt buộc.
 
 ## Dữ liệu benchmark
 
@@ -106,7 +109,7 @@ Dữ liệu cố tình chứa các tình huống khó:
 
 ## Provider hỗ trợ
 
-Trong bản solved lab, runtime hỗ trợ các provider sau:
+`model_provider.py` (cho sẵn) đã hỗ trợ các provider sau. Các bạn chỉ cần tới phần này khi làm live mode:
 
 - `openai`
 - `custom` (OpenAI-compatible base URL)
@@ -119,14 +122,18 @@ Trong bản solved lab, runtime hỗ trợ các provider sau:
 
 ## Chỉ số benchmark cần hiểu
 
-Khi hoàn thiện bài, benchmark nên cho các cột sau:
+Khi hoàn thiện bài, benchmark nên cho các cột sau. Hãy tính đúng theo định nghĩa để kết quả giữa các bạn so sánh được với nhau:
 
-- `Agent tokens only`: token sinh ra trực tiếp trong hội thoại của agent
-- `Prompt tokens processed`: lượng ngữ cảnh agent phải kéo theo qua các lượt
-- `Cross-session recall`: khả năng nhớ facts qua thread hoặc session mới
-- `Response quality`: chất lượng phản hồi
-- `Memory growth (bytes)`: tốc độ phình của file memory
-- `Compactions`: số lần compact memory đã nén lịch sử cũ
+| Cột | Định nghĩa |
+|---|---|
+| `Agent tokens only` | Tổng token của chính cuộc hội thoại: tin nhắn user + câu trả lời của agent, không tính phần ngữ cảnh kéo theo |
+| `Prompt tokens processed` | Tổng token ngữ cảnh đưa vào model qua **mọi** lượt (system prompt + memory + lịch sử được giữ + tin nhắn hiện tại) |
+| `Cross-session recall` | Trung bình điểm recall trên các `recall_questions`; mỗi câu hỏi ở một thread mới; mỗi câu được 1 nếu chứa đủ `expected_contains`, 0.5 nếu chứa một phần, 0 nếu không chứa chuỗi nào |
+| `Response quality` | Điểm 0–5: offline dùng heuristic tự định nghĩa (ghi rõ công thức trong báo cáo), live có thể dùng judge model |
+| `Memory growth (bytes)` | Kích thước file memory (`User.md`) sau benchmark trừ trước benchmark; Baseline luôn là 0 |
+| `Compactions` | Tổng số lần compact trên mọi thread |
+
+Token có thể ước lượng bằng `estimate_tokens()`, nhưng phải dùng **cùng một cách đếm** cho cả hai agent.
 
 Điểm quan trọng nhất của track này là:
 
@@ -135,15 +142,15 @@ Khi hoàn thiện bài, benchmark nên cho các cột sau:
 
 ## Setup môi trường
 
-Các bạn cần chuẩn bị môi trường Python `>= 3.11` và cài các package cần thiết cho LangChain, LangGraph, provider SDK, `python-dotenv`, `tabulate`, và `pytest`.
+Các bạn cần chuẩn bị môi trường Python `>= 3.11`. Chế độ offline (đủ để làm toàn bộ phần bắt buộc) chỉ cần `python-dotenv`, `tabulate`, `pytest`; các gói LangChain/LangGraph/provider chỉ cần cho live mode.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install langchain langgraph langchain-openai langchain-google-genai langchain-anthropic langchain-ollama langchain-openrouter python-dotenv tabulate pytest
+pip install -r requirements.txt
 ```
 
-Nếu muốn chạy chế độ live với LLM thật, hãy tạo file `.env` ở root repo (đã nằm trong `.gitignore`). Tên biến môi trường do các bạn quyết định khi viết `load_config()`. Ví dụ:
+Nếu muốn chạy chế độ live với LLM thật, hãy tạo file `.env` ở root repo (đã nằm trong `.gitignore`). `config.py` đọc `LLM_PROVIDER`, `LLM_MODEL` và API key theo provider (danh sách đầy đủ trong docstring `load_config()`). Ví dụ:
 
 ```
 LLM_PROVIDER=openai
@@ -171,6 +178,8 @@ Nếu các bạn là sinh viên:
 
 - làm bài trong `src/`
 - dùng `data/` làm benchmark input
+- **giữ nguyên** tên file, tên lớp, tên hàm và chữ ký đã có trong scaffold (ví dụ `BaselineAgent(config, force_offline)`, `reply(user_id, thread_id, message)`, các field của `LabConfig`), vì bài có thể được chấm tự động bằng bộ dữ liệu khác với `data/`
+- không viết rule chỉ khớp riêng các câu trong `data/`: agent cần nhớ đúng với người dùng, fact và cách diễn đạt khác
 
 Nếu các bạn là giảng viên hoặc reviewer:
 

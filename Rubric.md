@@ -1,6 +1,6 @@
-# Rubric chấm Giai đoạn 2, Track 3, Day 17: Memory Systems for AI Agent
+# Rubric chấm Giai đoạn 2, Track 3, Day 18: Memory Systems for AI Agent
 
-Rubric này dùng để đánh giá bài làm của Day 17, bao gồm cả phần triển khai kỹ thuật lẫn phần hiểu đúng trade-off của memory system.
+Rubric này dùng để đánh giá bài làm của Day 18, bao gồm cả phần triển khai kỹ thuật lẫn phần hiểu đúng trade-off của memory system.
 
 ## 0-60 điểm: Hoàn thành triển khai cơ bản
 
@@ -9,8 +9,11 @@ Rubric này dùng để đánh giá bài làm của Day 17, bao gồm cả phầ
 - có `Baseline Agent` chỉ nhớ trong cùng thread
 - có `Advanced Agent` với `User.md` bền vững
 - có compact memory hoặc cơ chế nén lịch sử tương đương
-- có benchmark dataset tiếng Việt
-- có README, Guide, và cấu trúc repo rõ ràng
+- benchmark chạy được trên hai bộ dữ liệu có sẵn trong `data/` (không sửa dữ liệu mẫu để làm đẹp kết quả)
+- có báo cáo ngắn do sinh viên viết (ví dụ `REPORT.md`): cách chạy, bảng kết quả, các lựa chọn thiết kế chính
+- giữ nguyên interface của scaffold (tên file, lớp, hàm, chữ ký) để bài chạy được khi chấm tự động
+
+Lưu ý: dataset, `README.md`, `Guide.md` và các file cho sẵn (`model_provider.py`, `config.py`, `vi_text.py`) là phần đề bài cung cấp, **không** tính điểm.
 
 Các lỗi trừ điểm mạnh trong vùng này:
 
@@ -51,7 +54,7 @@ Kỳ vọng:
 
 Điểm cao hơn trong dải này nếu:
 
-- dữ liệu benchmark tự nhiên, có correction, follow-up, open thread
+- tự bổ sung hội thoại test ngoài `data/` (correction, follow-up, thông tin nhiễu) để chứng minh agent không chỉ khớp dữ liệu mẫu
 - có tách bạch rõ `short-term`, `persistent`, `compact`
 - có nhận xét về rủi ro memory file phình to hoặc lưu sai fact
 
@@ -63,6 +66,7 @@ Kỳ vọng:
 - `Memory decay`: thông tin cũ giảm ưu tiên theo thời gian hoặc theo tần suất nhắc lại
 - `Entity extraction`: facts được tách thành field có cấu trúc tốt hơn
 - `Conflict handling`: khi có correction mới, agent cập nhật đúng và không giữ đồng thời fact cũ sai
+- `Live mode`: chạy agent với LLM thật qua LangChain (provider đã cho sẵn), có tool đọc/ghi `User.md` và summarization cho thread dài, hoặc trích fact bằng LLM thay cho rule
 
 Điểm 100 nên dành cho bài vừa có bonus, vừa giải thích rõ:
 
@@ -77,7 +81,7 @@ Ngoài việc “đủ tính năng”, bài tốt cần có các dấu hiệu sa
 - code tách lớp rõ ràng
 - benchmark đọc được và có ý nghĩa
 - naming nhất quán giữa baseline và advanced
-- dữ liệu benchmark phù hợp với mục tiêu memory
+- agent vẫn hoạt động đúng với hội thoại ngoài `data/` (không viết rule chỉ khớp dữ liệu mẫu)
 - test phản ánh đúng hành vi hệ thống thay vì chỉ test happy path
 
 ## Một bài rất tốt thường sẽ có câu chuyện rõ ràng

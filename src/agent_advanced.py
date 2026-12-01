@@ -34,11 +34,18 @@ class AdvancedAgent:
         self.thread_tokens: dict[str, int] = {}
         self.thread_prompt_tokens: dict[str, int] = {}
 
-        # TODO: optionally initialize a real LangChain/LangGraph agent.
+        # (Tuỳ chọn, bonus) bật live mode khi config cho phép, ví dụ:
+        # if not force_offline and self.config.live_mode:
+        #     self.langchain_agent = self._maybe_build_langchain_agent()
         self.langchain_agent = None
 
     def reply(self, user_id: str, thread_id: str, message: str) -> dict[str, Any]:
-        """Student TODO: route between offline mode and live mode."""
+        """Student TODO: route between offline mode and live mode.
+
+        Return contract (dùng chung cho benchmark và chấm tự động):
+        - trả về `dict` có ít nhất key `"response"` (str): câu trả lời của agent
+        - có thể thêm key khác, ví dụ `"prompt_tokens"`, `"mode"`
+        """
 
         raise NotImplementedError
 
@@ -92,7 +99,9 @@ class AdvancedAgent:
         raise NotImplementedError
 
     def _maybe_build_langchain_agent(self):
-        """Student TODO: wire a live agent with tools and compact middleware.
+        """TUỲ CHỌN (bonus live mode) — bỏ qua được nếu chỉ làm offline.
+
+        Wire a live agent with tools and compact middleware.
 
         High-level design:
         - `build_chat_model(self.config.model)` for the selected provider

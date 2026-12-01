@@ -3,6 +3,20 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# Schema gợi ý (CHO SẴN): các field mà câu hỏi recall trong `data/` cần tới.
+# Không bắt buộc lưu đúng dạng key-value này (lưu câu khẳng định nguyên văn rồi truy xuất
+# theo từ khoá cũng được); tách fact thành field có cấu trúc là hướng bonus "Entity extraction".
+PROFILE_FIELDS = {
+    "name": "Tên",
+    "location": "Nơi ở hiện tại",
+    "profession": "Nghề nghiệp hiện tại",
+    "response_style": "Style trả lời mong muốn",
+    "interests": "Mối quan tâm kỹ thuật",
+    "favorite_drink": "Đồ uống yêu thích",
+    "favorite_food": "Món ăn yêu thích",
+    "pet": "Thú cưng",
+}
+
 
 def estimate_tokens(text: str) -> int:
     """Student TODO: implement a simple token estimator.
@@ -52,16 +66,19 @@ class UserProfileStore:
 def extract_profile_updates(message: str) -> dict[str, str]:
     """Student TODO: convert raw user text into stable profile facts.
 
-    Example facts you may want to extract:
-    - name
-    - location
-    - profession
-    - preferences / response style
-    - favorite food / drink
+    Field cần nhớ: xem `PROFILE_FIELDS` ở đầu file.
+
+    Không cần viết regex cho mọi cách nói. Hai hướng đều hợp lệ:
+    - đơn giản: giữ các câu khẳng định ổn định (bỏ câu hỏi) làm "ghi chú", recall bằng từ khoá
+    - có cấu trúc (bonus): tách thành field theo `PROFILE_FIELDS`
+
+    Có thể dùng helper cho sẵn trong `vi_text.py`: `normalize_text()`, `split_sentences()`,
+    `find_known_locations()`.
 
     Pseudocode:
-    1. Build a few regex patterns.
-    2. Skip obvious question-only turns.
+    1. Tách câu, bỏ câu hỏi.
+    2. Lấy fact từ câu khẳng định; cẩn thận với đính chính ("không còn...", "giờ chuyển sang...")
+       và nhiễu ("chỉ là câu đùa", "chỉ là nơi đi họp").
     3. Return only the facts that are confidently present in the message.
     """
 
